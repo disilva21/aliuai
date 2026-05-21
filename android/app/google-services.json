@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "548234965981",
+    "project_id": "aliuai",
+    "storage_bucket": "aliuai.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:548234965981:android:aaa2ef0fde79308dda7c34",
+        "android_client_info": {
+          "package_name": "com.ebeltec.aliuai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_uwt-nkuUs3tj0y1FhxQN7Kfid2ix2gA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:548234965981:android:6a7a975676c04b40da7c34",
+        "android_client_info": {
+          "package_name": "com.example.aliuai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_uwt-nkuUs3tj0y1FhxQN7Kfid2ix2gA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
