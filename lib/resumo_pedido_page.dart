@@ -416,6 +416,30 @@ class _ResumoPedidoScreenState extends State<ResumoPedidoScreen> {
                 ),
               ),
 
+            if (!widget.loja.isDelivery)
+              Card(
+                color: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Retire no local',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFFE65100)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
             // SEÇÃO 3: REVISÃO DE VALORES
             ValueListenableBuilder<List<ItemCarrinho>>(
               valueListenable: CarrinhoManager.instance,

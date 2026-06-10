@@ -2,7 +2,7 @@ name: aliuai
 description: "A new Flutter project."
 publish_to: 'none' 
 
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.11.5
@@ -10,8 +10,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations: # 🔴 Adicione esta linha exatamente aqui
+    sdk: flutter
 
- 
+  firebase_auth: ^6.5.2
+  firebase_messaging: ^16.3.0
   cupertino_icons: ^1.0.8
   cloud_firestore: ^6.4.1
   firebase_core: ^4.9.0
@@ -21,6 +24,9 @@ dependencies:
   google_fonts: ^6.2.1
   flutter_html: ^3.0.0
   flutter_native_splash: ^2.4.7
+  intl: ^0.20.2
+  cached_network_image: ^3.4.1
+  flutter_widget_from_html: ^0.15.2
 
 dev_dependencies:
   flutter_test:
@@ -30,16 +36,26 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 
 
-
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
   image_path: "assets/icon/icon.png"
-  # adaptive_icon_foreground: "assets/icon/logo_launch.png"
-  adaptive_icon_background: "#1E1E26"
-  min_sdk_android: 21 # android min sdk min:16, default 21
+ 
 
-
+flutter_native_splash:
+  color: "#1E1E26"
+  color_dark: "#1E1E26"
+  image: assets/icon/logo.png  
+  android: true
+  ios: true
+  fullscreen: true
+  
+  android_12:
+    image: assets/icon/logo.png
+    color: "#1E1E26"
+    color_dark: "#1E1E26"
+    icon_background_color: "#1E1E26"    
+    icon_background_color_dark: "#1E1E26"
 
 flutter:
   

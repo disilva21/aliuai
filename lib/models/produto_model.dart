@@ -37,7 +37,7 @@ class ProdutoModel {
       descricao: data['descricao'] ?? '',
       preco: (data['preco'] ?? 0.0).toDouble(),
       precoPromocional: (data['preco_promocional'] ?? 0.0).toDouble(),
-      categoriaCardapio: data['categoria_cardapio'] ?? '',
+      categoriaCardapio: data['categoria_produto'] ?? '',
       disponivel: data['disponivel'] ?? true,
       promocao: data['promocao'] ?? false,
       cidadeId: data['cidade_id'] ?? '',

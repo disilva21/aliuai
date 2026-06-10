@@ -1,14 +1,17 @@
 import 'package:aliuai/anuncie_page.dart';
 import 'package:aliuai/categorias_page.dart';
 import 'package:aliuai/estabelecimentos.dart';
+import 'package:aliuai/evento_page.dart';
 import 'package:aliuai/models/estabelecimento_model.dart';
 import 'package:aliuai/models/produto_model.dart';
 import 'package:aliuai/service/firebase_service.dart';
 import 'package:aliuai/utilidades_page.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:html' as html;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -44,6 +47,16 @@ class _HomeScreenState extends State<HomeScreen> {
         return Icons.local_pharmacy;
       case 'shopping_basket':
         return Icons.shopping_basket;
+      case 'event_available_rounded':
+        return Icons.calendar_month_rounded;
+      case 'sports_bar':
+        return Icons.sports_bar;
+      case 'home_repair_service':
+        return Icons.home_repair_service;
+      case 'checkroom':
+        return Icons.checkroom;
+      case 'info':
+        return Icons.diversity_3_rounded;
       case 'build':
         return Icons.build;
       default:
@@ -73,7 +86,31 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     // limparCidadeSelecionada(); // Limpa a cidade selecionada toda vez que a HomeScreen é iniciada (apenas para testes)
+    // _verificarUrlDiretaDoHosting();
     _carregarCidadeSalva();
+  }
+
+  void _verificarUrlDiretaDoHosting() {
+    // Adicionamos um micro-delay para o Flutter terminar de desenhar o frame inicial antes de mudar de tela
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        // Pega a URL real que está escrita no navegador de produção
+        final String urlAtual = html.window.location.href;
+        final Uri uri = Uri.parse(urlAtual);
+
+        // Se a URL contiver a query '?loja='
+        if (uri.queryParameters.containsKey('loja')) {
+          final String? idDaLoja = uri.queryParameters['loja'];
+
+          if (idDaLoja != null && idDaLoja.isNotEmpty && mounted) {
+            // Força o roteamento pulando da Home direto para a barraca da Cecília sô!
+            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => EstabelecimentoScreen(lojaId: idDaLoja, loja: null)));
+          }
+        }
+      } catch (e) {
+        print('Erro ao interceptar rota direta na Web: $e');
+      }
+    });
   }
 
   Future<void> _carregarCidadeSalva() async {
@@ -288,7 +325,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             // Navegar para a tela de listagem de estabelecimentos dessa categoria
 
                             if (cat['nome'] == 'Utilidades') {
-                              Navigator.push(context, MaterialPageRoute(builder: (context) => const UtilidadesScreen()));
+                              Navigator.push(context, MaterialPageRoute(builder: (context) => UtilidadesScreen(cidadeId: _cidadeIdAtual)));
+                            } else if (cat['nome'] == 'Eventos') {
+                              Navigator.push(context, MaterialPageRoute(builder: (context) => EventosListaPage(cidadeId: _cidadeIdAtual)));
                             } else {
                               Navigator.push(
                                 context,
@@ -379,7 +418,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                           if (lojaCompleta != null) {
                             // 3. Navega para a tela interna da loja
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => EstabelecimentoScreen(loja: lojaCompleta)));
+                            Navigator.push(context, MaterialPageRoute(builder: (context) => EstabelecimentoScreen(loja: lojaCompleta, lojaId: null)));
                           }
                         },
                         child: Container(
@@ -395,19 +434,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                 // Ícone da Tag de Desconto
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(8),
-                                  child: Image.network(
-                                    produto.fotoUrl ??
-                                        'https://via.placeholder.com/80', // Usa o logo da loja como imagem do produto (pode ser substituído por uma imagem específica do produto se disponível)
+                                  child: CachedNetworkImage(
+                                    imageUrl: produto.fotoUrl ?? 'https://via.placeholder.com/80',
+                                    fit: BoxFit.cover,
                                     width: 80,
                                     height: 80,
-                                    fit: BoxFit.cover,
-                                    // Caso a imagem dê erro de carregamento, mostra um ícone que quebra o galho
-                                    errorBuilder: (context, error, stackTrace) => Container(
-                                      width: 80,
-                                      height: 80,
-                                      color: Colors.grey[200],
-                                      child: const Icon(Icons.image_not_supported, color: Colors.grey),
+                                    // ⏳ Enquanto a imagem está sendo baixada pela primeira vez, mostra um loading discreto
+                                    placeholder: (context, url) => Container(
+                                      color: Colors.grey.withOpacity(0.1),
+                                      child: Center(
+                                        child: SizedBox(width: 30, height: 30, child: CircularProgressIndicator(color: Colors.blue.withOpacity(0.1), strokeWidth: 2)),
+                                      ),
                                     ),
+                                    // ⚠️ Se o link falhar ou quebrar, mostra um design elegante de erro
+                                    errorWidget: (context, url, error) => Container(color: Colors.grey.withOpacity(0.1), child: const Icon(Icons.broken_image_rounded, size: 32)),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
@@ -585,7 +625,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
                           onTap: () {
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => EstabelecimentoScreen(loja: loja)));
+                            Navigator.push(context, MaterialPageRoute(builder: (context) => EstabelecimentoScreen(loja: loja, lojaId: null)));
                           },
                         ),
                       ),

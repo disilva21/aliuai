@@ -48,116 +48,119 @@ class _CategoriaScreenState extends State<CategoriaScreen> {
           style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
         ),
       ),
-      body: StreamBuilder<List<EstabelecimentoModel>>(
-        // Usamos uma query filtrada combinando a cidade e a categoria selecionada
-        stream: firebaseService.streamEstabelecimentosPorCategoria(cidadeId: _cidadeIdAtual, categoriaId: widget.categoriaId),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+      // 🔐 1. Primeiro garantimos que sabemos qual é a cidade do filtro!
+      body: FutureBuilder<String>(
+        future: _buscarCidadeFiltro(),
+        builder: (context, snapshotCidade) {
+          if (snapshotCidade.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (snapshot.hasError) {
-            return const Center(child: Text('Uai, deu erro ao carregar os estabelecimentos!'));
-          }
+          // Se achou a cidade no SharedPreferences usa ela, senão usa o padrão sô
+          final String cidadeIdPronta = snapshotCidade.data ?? 'kAVXQ5EK1cmV2ESNvoK2';
 
-          final lojas = snapshot.data ?? [];
+          // 📡 2. Agora sim, com a cidade travada, abrimos o Stream dos dados reais!
+          return StreamBuilder<List<EstabelecimentoModel>>(
+            stream: firebaseService.streamEstabelecimentosPorCategoria(cidadeId: cidadeIdPronta, categoriaId: widget.categoriaId),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-          if (lojas.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.search_off, size: 64, color: Colors.grey[400]),
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32.0),
-                    child: Text(
-                      'Nenhum local encontrado em "${widget.categoriaNome}"',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey[600], fontSize: 16),
-                    ),
+              if (snapshot.hasError) {
+                print("Erro Firestore: ${snapshot.error}"); // Ajuda no debug sô!
+                return const Center(child: Text('Uai, deu erro ao carregar os estabelecimentos!'));
+              }
+
+              final lojas = snapshot.data ?? [];
+
+              if (lojas.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.search_off, size: 64, color: Colors.grey[400]),
+                      const SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                        child: Text(
+                          'Nenhum local encontrado em "${widget.categoriaNome}"',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.grey[600], fontSize: 16),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            );
-          }
+                );
+              }
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: lojas.length,
-            itemBuilder: (context, index) {
-              final loja = lojas[index];
-              return Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 6, offset: const Offset(0, 2))],
-                ),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(12),
-                  leading: Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(color: const Color(0xFFE65100).withOpacity(0.05), borderRadius: BorderRadius.circular(8)),
-                    child: Stack(
-                      clipBehavior: Clip.none, // Permite o logo "sair" um pouquinho para fora da imagem
-                      children: [
-                        // 🖼️ Foto de Capa do Estabelecimento
-                        ClipRRect(
+              return ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: lojas.length,
+                itemBuilder: (context, index) {
+                  final loja = lojas[index];
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 6, offset: const Offset(0, 2))],
+                    ),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(12),
+                      leading: SizedBox(
+                        width: 60,
+                        height: 60,
+                        child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: Image.network(loja.logo ?? 'https://via.placeholder.com/150', height: 100, width: 160, fit: BoxFit.cover),
-                        ),
-                        // 🎯 O LOGO FLUTUANTE
-                        // Positioned(
-                        //   bottom: -15,
-                        //   left: 12,
-                        //   child: Container(
-                        //     decoration: BoxDecoration(
-                        //       shape: BoxShape.circle,
-                        //       border: Border.all(color: Colors.white, width: 2), // Borda branca para dar destaque
-                        //       boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))],
-                        //     ),
-                        //     child: CircleAvatar(radius: 20, backgroundColor: Colors.white, backgroundImage: NetworkImage(loja.logo ?? 'https://via.placeholder.com/50')),
-                        //   ),
-                        // ),
-                      ],
-                    ),
-                  ),
-                  title: Text(loja.nome, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 6.0),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                          decoration: BoxDecoration(color: loja.isDelivery ? Colors.green[50] : Colors.blue[50], borderRadius: BorderRadius.circular(6)),
-                          child: Text(
-                            loja.isDelivery ? 'Faz Entrega 🏍️' : 'Retirada no Local 🏪',
-                            style: TextStyle(color: loja.isDelivery ? Colors.green[800] : Colors.blue[800], fontWeight: FontWeight.bold, fontSize: 11),
+                          child: Image.network(
+                            loja.logo ?? 'https://via.placeholder.com/150',
+                            height: 60,
+                            width: 60,
+                            fit: BoxFit.cover,
+                            // Tratamento de erro caso o link da imagem quebre sô!
+                            errorBuilder: (context, error, stackTrace) => Container(
+                              color: Colors.grey[300],
+                              child: const Icon(Icons.image_not_supported, color: Colors.grey),
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 10),
-
-                        if (loja.nota > 0)
-                          Row(
-                            children: [
-                              Icon(Icons.star, color: Colors.amber[700], size: 16),
-                              const SizedBox(width: 4),
-                              Text(
-                                loja.nota.toString(),
-                                style: TextStyle(color: Colors.amber[700], fontWeight: FontWeight.bold),
+                      ),
+                      title: Text(loja.nome, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 6.0),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                              decoration: BoxDecoration(color: loja.isDelivery ? Colors.green[50] : Colors.blue[50], borderRadius: BorderRadius.circular(6)),
+                              child: Text(
+                                loja.isDelivery ? 'Faz Entrega 🏍️' : 'Retirada no Local 🏪',
+                                style: TextStyle(color: loja.isDelivery ? Colors.green[800] : Colors.blue[800], fontWeight: FontWeight.bold, fontSize: 11),
                               ),
-                            ],
-                          ),
-                      ],
+                            ),
+                            const SizedBox(width: 10),
+                            if (loja.nota > 0)
+                              Row(
+                                children: [
+                                  Icon(Icons.star, color: Colors.amber[700], size: 16),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    loja.nota.toString(),
+                                    style: TextStyle(color: Colors.amber[700], fontWeight: FontWeight.bold),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ),
+                      trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => EstabelecimentoScreen(loja: loja, lojaId: null)));
+                      },
                     ),
-                  ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
-                  onTap: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => EstabelecimentoScreen(loja: loja)));
-                  },
-                ),
+                  );
+                },
               );
             },
           );
