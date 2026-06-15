@@ -435,7 +435,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(8),
                                   child: CachedNetworkImage(
-                                    imageUrl: produto.fotoUrl ?? 'https://via.placeholder.com/80',
+                                    imageUrl:
+                                        produto.fotoUrl ??
+                                        'https://firebasestorage.googleapis.com/v0/b/aliuai.firebasestorage.app/o/imagens_defaut%2FImage-not-found.png?alt=media&token=1ed676c9-0b00-4f42-b822-74b860f91544',
                                     fit: BoxFit.cover,
                                     width: 80,
                                     height: 80,
@@ -567,8 +569,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
                       child: Container(
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
                         child: ListTile(
+                          tileColor: Colors.white,
                           contentPadding: const EdgeInsets.all(12),
                           leading: Container(
                             width: 60,
@@ -580,7 +583,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                 // 🖼️ Foto de Capa do Estabelecimento
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
-                                  child: Image.network(loja.logo ?? 'https://via.placeholder.com/150', height: 100, width: 160, fit: BoxFit.cover),
+                                  child: Image.network(
+                                    loja.logo ??
+                                        'https://firebasestorage.googleapis.com/v0/b/aliuai.firebasestorage.app/o/imagens_defaut%2FImage-not-found.png?alt=media&token=1ed676c9-0b00-4f42-b822-74b860f91544',
+                                    height: 100,
+                                    width: 160,
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
                                 // 🎯 O LOGO FLUTUANTE
                                 // Positioned(

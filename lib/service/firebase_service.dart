@@ -32,11 +32,16 @@ class FirebaseService {
   // Retorna um Stream para que, se uma loja fechar ou mudar o tempo de entrega,
   // a Home do aliuai atualize na hora para o usuário.
   Stream<List<EstabelecimentoModel>> streamEstabelecimentos(String cidadeId) {
-    return _firestore.collection('estabelecimentos').where('cidade_id', isEqualTo: cidadeId).where('status', isEqualTo: 'em_dia').where('plano_atual', isNotEqualTo: 'indefinido').snapshots().map((
-      snapshot,
-    ) {
-      return snapshot.docs.map((doc) => EstabelecimentoModel.fromFirestore(doc)).toList();
-    });
+    return _firestore
+        .collection('estabelecimentos')
+        .where('cidade_id', isEqualTo: cidadeId)
+        .where('status_pagamento', isEqualTo: 'em_dia')
+        // .where('plano_atual', isNotEqualTo: 'indefinido')
+        .where('plano_atual', whereIn: ['inicial', 'intermediario', 'master'])
+        .snapshots()
+        .map((snapshot) {
+          return snapshot.docs.map((doc) => EstabelecimentoModel.fromFirestore(doc)).toList();
+        });
   }
 
   // 3. BUSCAR CARDÁPIO / PRODUTOS DE UM ESTABELECIMENTO SPECÍFICO
@@ -59,7 +64,7 @@ class FirebaseService {
         .where('cidade_id', isEqualTo: cidadeId)
         .where('categoria_id', isEqualTo: categoriaId)
         .where('plano_atual', isNotEqualTo: 'indefinido')
-        .where('status', isEqualTo: 'em_dia')
+        .where('status_pagamento', isEqualTo: 'em_dia')
         .snapshots()
         .map((snapshot) {
           return snapshot.docs.map((doc) => EstabelecimentoModel.fromFirestore(doc)).toList();

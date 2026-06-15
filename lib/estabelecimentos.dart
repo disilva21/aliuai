@@ -90,7 +90,18 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
         // Contingência caso o QR Code aponte para um ID deletado ou errado sô
         if (mounted) {
           setState(() => carregandoDadosLoja = false);
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Erro: Estabelecimento não encontrado! 🏪'), backgroundColor: Colors.red));
+
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              // 1. Avisa o cliente com educação
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Uai, este estabelecimento está temporariamente indisponível! 🏪'), backgroundColor: Colors.orange, duration: Duration(seconds: 3)));
+
+              // 2. Chuta ele de volta para a Home limpando a tela
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            }
+          });
         }
       }
     } catch (e) {
@@ -115,13 +126,45 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
     }
 
     if (lojaAtiva == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          // 1. Avisa o cliente com educação
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('Uai, este estabelecimento está temporariamente indisponível! 🏪'), backgroundColor: Colors.orange, duration: Duration(seconds: 3)));
+
+          // 2. Chuta ele de volta para a Home limpando a tela
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        }
+      });
+
+      // Enquanto o frame roda e joga ele para a home, mostramos uma tela preta de transição rápida
       return const Scaffold(
         backgroundColor: Color(0xFF13131A),
-        body: Center(
-          child: Text('Loja indisponível sô!', style: TextStyle(color: Colors.white)),
-        ),
+        body: Center(child: CircularProgressIndicator(color: Color(0xFFE65100))),
       );
     }
+
+    // if (status == 'atrasado' || status == 'pendente' || status == 'inadimplente') {
+    //   // Usamos o WidgetsBinding para o Flutter não chiar de rodar navegação no meio do build sô!
+    //   WidgetsBinding.instance.addPostFrameCallback((_) {
+    //     if (mounted) {
+    //       // 1. Avisa o cliente com educação
+    //       ScaffoldMessenger.of(
+    //         context,
+    //       ).showSnackBar(const SnackBar(content: Text('Uai, este estabelecimento está temporariamente indisponível! 🏪'), backgroundColor: Colors.orange, duration: Duration(seconds: 3)));
+
+    //       // 2. Chuta ele de volta para a Home limpando a tela
+    //       Navigator.of(context).popUntil((route) => route.isFirst);
+    //     }
+    //   });
+
+    //   // Enquanto o frame roda e joga ele para a home, mostramos uma tela preta de transição rápida
+    //   return const Scaffold(
+    //     backgroundColor: Color(0xFF13131A),
+    //     body: Center(child: CircularProgressIndicator(color: Color(0xFFE65100))),
+    //   );
+    // }
 
     return Scaffold(
       backgroundColor: Colors.grey[100],
@@ -139,9 +182,9 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
 
           produtos = asyncSnapshot.data ?? [];
 
-          if (produtos.isEmpty) {
-            return const Center(child: Text('Este local ainda não cadastrou produtos.'));
-          }
+          // if (produtos.isEmpty) {
+          //   return const Center(child: Text('Este local ainda não cadastrou produtos.'));
+          // }
 
           return CustomScrollView(
             slivers: [
@@ -262,16 +305,15 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          if (lojaAtiva!.nota > 0)
-                            Row(
-                              children: [
-                                Icon(Icons.star, color: Colors.amber[700], size: 20),
-                                const SizedBox(width: 4),
-                                Text('${lojaAtiva!.nota}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                                const SizedBox(width: 4),
-                              ],
-                            ),
-
+                          // if (lojaAtiva!.nota > 0)
+                          //   Row(
+                          //     children: [
+                          //       Icon(Icons.star, color: Colors.amber[700], size: 20),
+                          //       const SizedBox(width: 4),
+                          //       Text('${lojaAtiva!.nota}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                          //       const SizedBox(width: 4),
+                          //     ],
+                          //   ),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(color: lojaAtiva!.isDelivery ? Colors.green[50] : Colors.blue[50], borderRadius: BorderRadius.circular(6)),
@@ -386,6 +428,9 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
                             itemCount: produtosEmPromocao.length,
                             itemBuilder: (context, pIndex) {
                               final produto = produtosEmPromocao[pIndex];
+                              if (produto.fotoUrl == '') {
+                                produto.fotoUrl = null;
+                              }
                               // Mantém o seu visual do Card de Promoção...
                               return InkWell(
                                 onTap: () => _exibirDetalhesProduto(context, produto),
@@ -401,12 +446,19 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
                                     contentPadding: const EdgeInsets.only(right: 12, left: 4),
                                     leading: ClipRRect(
                                       borderRadius: BorderRadius.circular(8),
-                                      child: CachedNetworkImage(
-                                        imageUrl: produto.fotoUrl ?? 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600',
-                                        fit: BoxFit.cover,
-                                        width: 80,
-                                        height: 80,
-                                      ),
+                                      child: produto.fotoUrl == null
+                                          ? Image.network(
+                                              'https://firebasestorage.googleapis.com/v0/b/aliuai.firebasestorage.app/o/imagens_defaut%2FImage-not-found.png?alt=media&token=1ed676c9-0b00-4f42-b822-74b860f91544',
+                                              width: 80,
+                                              height: 80,
+                                              fit: BoxFit.cover,
+                                              // Tratamento de erro caso o link da imagem quebre sô!
+                                              errorBuilder: (context, error, stackTrace) => Container(
+                                                color: Colors.grey[300],
+                                                child: const Icon(Icons.image_not_supported, color: Colors.grey),
+                                              ),
+                                            )
+                                          : CachedNetworkImage(imageUrl: produto.fotoUrl!, fit: BoxFit.cover, width: 80, height: 80),
                                     ),
                                     title: Text(produto.nome, style: const TextStyle(fontWeight: FontWeight.bold)),
                                     subtitle: Row(
@@ -568,7 +620,7 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
         child: Row(
           children: [
             // 🖼️ Foto do Produto (com tamanho fixo para a listagem)
-            if (fotoUrl != null)
+            if (fotoUrl != null && fotoUrl != '')
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: SizedBox(
@@ -592,11 +644,16 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
                 ),
               )
             else
-              Container(
+              Image.network(
+                'https://firebasestorage.googleapis.com/v0/b/aliuai.firebasestorage.app/o/imagens_defaut%2FImage-not-found.png?alt=media&token=1ed676c9-0b00-4f42-b822-74b860f91544',
                 width: 80,
                 height: 80,
-                decoration: BoxDecoration(color: Colors.grey[400], borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.fastfood_rounded, color: Colors.white54),
+                fit: BoxFit.cover,
+                // Tratamento de erro caso o link da imagem quebre sô!
+                errorBuilder: (context, error, stackTrace) => Container(
+                  color: Colors.grey[300],
+                  child: const Icon(Icons.image_not_supported, color: Colors.grey),
+                ),
               ),
 
             const SizedBox(width: 12),
@@ -604,7 +661,7 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
             // 📝 Textos (Nome, Descrição, Preço)
             Expanded(
               child: SizedBox(
-                height: 80, // Trava a altura para alinhar o botão no rodapé
+                height: 83, // Trava a altura para alinhar o botão no rodapé
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

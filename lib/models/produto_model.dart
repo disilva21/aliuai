@@ -11,7 +11,7 @@ class ProdutoModel {
   final bool promocao;
   final String estabelecimentoId;
   final String cidadeId;
-  final String? fotoUrl; // URL da foto do produto (pode ser opcional)
+  String? fotoUrl; // URL da foto do produto (pode ser opcional)
 
   ProdutoModel({
     required this.id,

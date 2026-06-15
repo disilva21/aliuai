@@ -114,7 +114,8 @@ class _CategoriaScreenState extends State<CategoriaScreen> {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: Image.network(
-                            loja.logo ?? 'https://via.placeholder.com/150',
+                            loja.logo ??
+                                'https://firebasestorage.googleapis.com/v0/b/aliuai.firebasestorage.app/o/imagens_defaut%2FImage-not-found.png?alt=media&token=1ed676c9-0b00-4f42-b822-74b860f91544',
                             height: 60,
                             width: 60,
                             fit: BoxFit.cover,
@@ -140,17 +141,17 @@ class _CategoriaScreenState extends State<CategoriaScreen> {
                               ),
                             ),
                             const SizedBox(width: 10),
-                            if (loja.nota > 0)
-                              Row(
-                                children: [
-                                  Icon(Icons.star, color: Colors.amber[700], size: 16),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    loja.nota.toString(),
-                                    style: TextStyle(color: Colors.amber[700], fontWeight: FontWeight.bold),
-                                  ),
-                                ],
-                              ),
+                            // if (loja.nota > 0)
+                            //   Row(
+                            //     children: [
+                            //       Icon(Icons.star, color: Colors.amber[700], size: 16),
+                            //       const SizedBox(width: 4),
+                            //       Text(
+                            //         loja.nota.toString(),
+                            //         style: TextStyle(color: Colors.amber[700], fontWeight: FontWeight.bold),
+                            //       ),
+                            //     ],
+                            //   ),
                           ],
                         ),
                       ),
