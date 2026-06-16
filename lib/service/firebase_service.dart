@@ -23,7 +23,7 @@ class FirebaseService {
         };
       }).toList();
     } catch (e) {
-      print('Erro ao buscar categorias: $e');
+      print('Erro ao buscar getCategorias: $e');
       return [];
     }
   }
@@ -32,16 +32,21 @@ class FirebaseService {
   // Retorna um Stream para que, se uma loja fechar ou mudar o tempo de entrega,
   // a Home do aliuai atualize na hora para o usuário.
   Stream<List<EstabelecimentoModel>> streamEstabelecimentos(String cidadeId) {
-    return _firestore
-        .collection('estabelecimentos')
-        .where('cidade_id', isEqualTo: cidadeId)
-        .where('status_pagamento', isEqualTo: 'em_dia')
-        // .where('plano_atual', isNotEqualTo: 'indefinido')
-        .where('plano_atual', whereIn: ['inicial', 'intermediario', 'master'])
-        .snapshots()
-        .map((snapshot) {
-          return snapshot.docs.map((doc) => EstabelecimentoModel.fromFirestore(doc)).toList();
-        });
+    try {
+      return _firestore
+          .collection('estabelecimentos')
+          .where('cidade_id', isEqualTo: cidadeId)
+          .where('status_pagamento', isEqualTo: 'em_dia')
+          // .where('plano_atual', isNotEqualTo: 'indefinido')
+          .where('plano_atual', whereIn: ['inicial', 'intermediario', 'master'])
+          .snapshots()
+          .map((snapshot) {
+            return snapshot.docs.map((doc) => EstabelecimentoModel.fromFirestore(doc)).toList();
+          });
+    } catch (e) {
+      print('Erro ao buscar streamEstabelecimentos: $e');
+      return Stream.value([]);
+    }
   }
 
   // 3. BUSCAR CARDÁPIO / PRODUTOS DE UM ESTABELECIMENTO SPECÍFICO
@@ -52,23 +57,28 @@ class FirebaseService {
 
       return snapshot.docs.map((doc) => ProdutoModel.fromFirestore(doc)).toList();
     } catch (e) {
-      print('Erro ao buscar produtos: $e');
+      print('Erro ao buscar getProdutosDoEstabelecimento: $e');
       return [];
     }
   }
 
   // 4. ESCUTAR ESTABELECIMENTOS FILTRADOS POR CATEGORIA (STREAM)
   Stream<List<EstabelecimentoModel>> streamEstabelecimentosPorCategoria({required String cidadeId, required String categoriaId}) {
-    return _firestore
-        .collection('estabelecimentos')
-        .where('cidade_id', isEqualTo: cidadeId)
-        .where('categoria_id', isEqualTo: categoriaId)
-        .where('plano_atual', isNotEqualTo: 'indefinido')
-        .where('status_pagamento', isEqualTo: 'em_dia')
-        .snapshots()
-        .map((snapshot) {
-          return snapshot.docs.map((doc) => EstabelecimentoModel.fromFirestore(doc)).toList();
-        });
+    try {
+      return _firestore
+          .collection('estabelecimentos')
+          .where('cidade_id', isEqualTo: cidadeId)
+          .where('categoria_id', isEqualTo: categoriaId)
+          .where('plano_atual', isNotEqualTo: 'indefinido')
+          .where('status_pagamento', isEqualTo: 'em_dia')
+          .snapshots()
+          .map((snapshot) {
+            return snapshot.docs.map((doc) => EstabelecimentoModel.fromFirestore(doc)).toList();
+          });
+    } catch (e) {
+      print('Erro ao buscar streamEstabelecimentosPorCategoria: $e');
+      return Stream.value([]);
+    }
   }
 
   // 5. BUSCAR PRODUTOS EM PROMOÇÃO (STREAM OU FUTURE)
@@ -97,7 +107,7 @@ class FirebaseService {
         return EstabelecimentoModel.fromFirestore(doc);
       }
     } catch (e) {
-      print('Erro ao buscar estabelecimento por ID: $e');
+      print('Erro ao buscar estabelecimento por ID getEstabelecimentoPorId: $e');
     }
     return null;
   }
@@ -115,7 +125,7 @@ class FirebaseService {
         return {'id': doc.id, 'nome': doc.data()['nome'] ?? 'Cidade sem nome', 'uf': doc.data()['uf'] ?? 'UF não especificada'};
       }).toList();
     } catch (e) {
-      print('Erro ao buscar cidades ativas: $e');
+      print('Erro ao buscar cidades ativas getCidadesAtivas: $e');
       // Retorna uma lista vazia caso dê algum problema (o FutureBuilder vai saber tratar)
       return [];
     }

@@ -102,11 +102,11 @@ class _CategoriaScreenState extends State<CategoriaScreen> {
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 6, offset: const Offset(0, 2))],
                     ),
                     child: ListTile(
+                      tileColor: Colors.white,
                       contentPadding: const EdgeInsets.all(12),
                       leading: SizedBox(
                         width: 60,

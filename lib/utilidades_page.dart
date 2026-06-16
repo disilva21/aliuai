@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class UtilidadesScreen extends StatefulWidget {
@@ -68,6 +69,11 @@ class _UtilidadesScreenState extends State<UtilidadesScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator(color: Color(0xFFE65100)));
+        }
+
+        if (snapshot.hasError) {
+          print("Erro Firestore: ${snapshot.error}"); // Ajuda no debug sô!
+          return const Center(child: Text('Uai, deu erro ao carregar utilidades!'));
         }
 
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
@@ -153,24 +159,39 @@ class _UtilidadesScreenState extends State<UtilidadesScreen> {
 
             listaHorarios.isEmpty
                 ? Text(horariosRaw, style: const TextStyle(color: Color(0xFFE65100)))
-                : Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: listaHorarios.map((horario) {
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE65100).withOpacity(0.08),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFE65100).withOpacity(0.2)),
-                        ),
-                        child: Text(
-                          horario,
-                          style: const TextStyle(color: Color(0xFFE65100), fontWeight: FontWeight.bold, fontSize: 15),
-                        ),
-                      );
-                    }).toList(),
+                : Html(
+                    data: horariosRaw,
+                    style: {
+                      "body": Style(
+                        fontSize: FontSize(14.0),
+                        color: Colors.grey[800],
+                        fontFamily: 'Poppins',
+                        lineHeight: LineHeight.normal, // Deixa o texto mais espaçado e gostoso de ler
+                      ),
+                      "strong": Style(
+                        color: const Color(0xFFE65100), // Mantém o Laranja Aliuai nos destaques
+                      ),
+                    },
                   ),
+
+            // Wrap(
+            //     spacing: 8,
+            //     runSpacing: 8,
+            //     children: listaHorarios.map((horario) {
+            //       return Container(
+            //         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            //         decoration: BoxDecoration(
+            //           color: const Color(0xFFE65100).withOpacity(0.08),
+            //           borderRadius: BorderRadius.circular(8),
+            //           border: Border.all(color: const Color(0xFFE65100).withOpacity(0.2)),
+            //         ),
+            //         child: Text(
+            //           horario,
+            //           style: const TextStyle(color: Color(0xFFE65100), fontWeight: FontWeight.bold, fontSize: 15),
+            //         ),
+            //       );
+            //     }).toList(),
+            //   ),
           ],
         ),
       ),

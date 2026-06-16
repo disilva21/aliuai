@@ -17,3 +17,15 @@ For help getting started with Flutter development, view the
 samples, guidance on mobile development, and a full API reference.
 
 flutter build appbundle --release
+
+
+
+## Deploy PROD
+flutter build web -t lib/main_prod.dart html --release
+firebase deploy --only hosting:aliuai --project aliuai
+
+## Deploy DEV
+flutter build web -t lib/main_dev.dart html --release
+firebase deploy --only hosting:aliuai-dev --project aliuai-dev
+
+

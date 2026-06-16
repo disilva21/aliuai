@@ -177,6 +177,7 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
           }
 
           if (asyncSnapshot.hasError) {
+            print(asyncSnapshot.error);
             return Center(child: Text('Erro ao carregar produtos: ${asyncSnapshot.error}'));
           }
 

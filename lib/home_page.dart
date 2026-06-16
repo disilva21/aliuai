@@ -387,6 +387,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
 
                 if (snapshot.hasError) {
+                  print(snapshot.error);
                   return const Center(child: Text('Erro ao carregar as ofertas, uai!'));
                 }
 
@@ -538,6 +539,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
 
                 if (snapshot.hasError) {
+                  print(snapshot.error);
                   return const Center(child: Text('Erro ao carregar os dados comerciais, uai!'));
                 }
 

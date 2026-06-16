@@ -1,13 +1,12 @@
 import 'dart:io';
 
 import 'package:aliuai/estabelecimentos.dart';
-import 'package:aliuai/firebase_options.dart';
 
 import 'package:aliuai/home_page.dart';
 import 'package:aliuai/selecionar_cidade_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,35 +16,26 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 
-void main() async {
-  // Garante que os bindings do Flutter estejam prontos antes de rodar o app
-  WidgetsFlutterBinding.ensureInitialized();
-
+Future<void> runInEnvironment(String? nomeSite) async {
   usePathUrlStrategy();
-
   try {
     await findSystemLocale();
   } catch (e) {
     debugPrint('Erro ao carregar locale, usando padrão: $e');
   }
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  // await _garantirRegistroDispositivoCliente();
-  // 1. Instancia o SharedPreferences
+
   final prefs = await SharedPreferences.getInstance();
   // 2. Tenta ler o ID da cidade gravada
   final String? cidadeSalva = prefs.getString('cidade_id');
 
-  // await FirebaseSeed.popularBancoInicial();
-
   // Deixa a barra de status do celular (bateria, hora) transparente e moderna
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark, // Ícones escuros na barra de status
-    ),
-  );
+  try {
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark));
+  } catch (e) {
+    debugPrint('Ignorando estilo de status bar na Web sô: $e');
+  }
 
-  runApp(AliUaiApp(cidadeSalva: cidadeSalva));
+  runApp(AliUaiApp(cidadeSalva: cidadeSalva, nomeSite: nomeSite));
 }
 
 Future<void> _garantirRegistroDispositivoCliente() async {
@@ -94,14 +84,15 @@ Future<void> _garantirRegistroDispositivoCliente() async {
 }
 
 class AliUaiApp extends StatelessWidget {
-  const AliUaiApp({super.key, this.cidadeSalva});
+  const AliUaiApp({super.key, this.cidadeSalva, this.nomeSite});
 
   final String? cidadeSalva;
+  final String? nomeSite;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'AliUai',
+      title: nomeSite,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
       locale: const Locale('pt', 'BR'),

@@ -44,6 +44,7 @@ class EventosListaPage extends StatelessWidget {
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
+            print(snapshot.error);
             return const Center(
               child: Text('Erro ao carregar eventos sô!', style: TextStyle(color: Colors.white)),
             );

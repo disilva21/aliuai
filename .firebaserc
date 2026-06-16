@@ -1,5 +1,15 @@
 {
   "projects": {
     "default": "aliuai"
-  }
+  },
+  "targets": {
+    "aliuai-dev": {
+      "hosting": {
+        "dev": [
+          "aliuai"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }
