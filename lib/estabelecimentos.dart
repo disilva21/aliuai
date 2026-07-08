@@ -300,8 +300,31 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
                         ),
                       ),
 
-                      const SizedBox(height: 16),
-                      const Divider(height: 1),
+                      if (lojaAtiva!.aberta == false && produtos.isNotEmpty)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          margin: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.shade100,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.amber.shade800),
+                          ),
+                          child: const Row(
+                            children: [
+                              Icon(Icons.warning_amber_rounded, color: Colors.amber),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Atenção: Estamos fechado no momento. Você pode montar seu carrinho, mas o pedido só será atendido assim que abrirmos! 🌾',
+                                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      // const Divider(height: 1),
                       const SizedBox(height: 12),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -620,7 +643,6 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
         child: Row(
           children: [
-            // 🖼️ Foto do Produto (com tamanho fixo para a listagem)
             if (fotoUrl != null && fotoUrl != '')
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
@@ -736,7 +758,7 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
   void _exibirDetalhesProduto(BuildContext context, ProdutoModel produto) {
     final String nome = produto.nome;
     final String descricao = produto.descricao;
-    final double preco = (produto.preco).toDouble();
+    final double preco = (produto.precoPromocional).toDouble();
     final String? fotoUrl = produto.fotoUrl != null && produto.fotoUrl.toString().isNotEmpty ? produto.fotoUrl : null;
 
     final String precoFormatado = NumberFormat.simpleCurrency(locale: 'pt_BR').format(preco);
@@ -748,7 +770,7 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.6, // Abre em 60% da tela
+          initialChildSize: 0.9, // Abre em 60% da tela
           minChildSize: 0.4,
           maxChildSize: 0.9,
           expand: false,
@@ -770,22 +792,26 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
 
                   // Foto Grande do Produto
                   if (fotoUrl != null)
-                    AspectRatio(
-                      aspectRatio: 16 / 10,
-                      child: CachedNetworkImage(
-                        imageUrl: fotoUrl,
-                        fit: BoxFit.cover,
-                        width: 80,
-                        height: 80,
-                        // ⏳ Enquanto a imagem está sendo baixada pela primeira vez, mostra um loading discreto
-                        placeholder: (context, url) => Container(
-                          color: Colors.grey.withOpacity(0.1),
-                          child: Center(
-                            child: SizedBox(width: 30, height: 30, child: CircularProgressIndicator(color: Colors.blue.withOpacity(0.1), strokeWidth: 2)),
+                    Container(
+                      padding: const EdgeInsets.all(8.0),
+                      child: AspectRatio(
+                        aspectRatio: 16 / 10,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8.0),
+                          child: CachedNetworkImage(
+                            imageUrl: fotoUrl,
+                            fit: BoxFit.cover,
+
+                            placeholder: (context, url) => Container(
+                              color: Colors.grey.withOpacity(0.1),
+                              child: Center(
+                                child: SizedBox(width: 30, height: 30, child: CircularProgressIndicator(color: Colors.blue.withOpacity(0.1), strokeWidth: 2)),
+                              ),
+                            ),
+                            // ⚠️ Se o link falhar ou quebrar, mostra um design elegante de erro
+                            errorWidget: (context, url, error) => Container(color: Colors.grey.withOpacity(0.1), child: const Icon(Icons.broken_image_rounded, size: 32)),
                           ),
                         ),
-                        // ⚠️ Se o link falhar ou quebrar, mostra um design elegante de erro
-                        errorWidget: (context, url, error) => Container(color: Colors.grey.withOpacity(0.1), child: const Icon(Icons.broken_image_rounded, size: 32)),
                       ),
                     ),
 

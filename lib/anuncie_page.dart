@@ -38,6 +38,7 @@ class _AnuncieScreenState extends State<AnuncieScreen> {
     mensagem.writeln('Quero saber mais sobre os planos de destaque e promoções.');
 
     final textoCodificado = Uri.encodeComponent(mensagem.toString());
+
     final Uri urlWhatsapp = Uri.parse('https://wa.me/$whatsappAdmin?text=$textoCodificado');
 
     if (await canLaunchUrl(urlWhatsapp)) {
@@ -101,11 +102,46 @@ class _AnuncieScreenState extends State<AnuncieScreen> {
                 onPressed: _falarComAdmin,
               ),
             ),
-            const SizedBox(height: 12),
-            Text(
-              'Clique acima e fale direto com nossa equipe de suporte.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+            const SizedBox(height: 20),
+
+            SizedBox(
+              height: 50,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  // 1. O endereço da porteira do seu painel sô
+                  final Uri url = Uri.parse('https://painel.aliuai.com.br');
+
+                  try {
+                    // 2. Tenta abrir o navegador externo do celular/PC
+                    if (await canLaunchUrl(url)) {
+                      // Fecha a modal antes para o app ficar limpo uai
+                      Navigator.pop(context);
+
+                      // Dispara o link direto no Chrome/Safari sô
+                      await launchUrl(
+                        url,
+                        mode: LaunchMode.externalApplication, // Força abrir no navegador de verdade
+                      );
+                    } else {
+                      throw 'Não consegui abrir a porteira do link sô!';
+                    }
+                  } catch (e) {
+                    print("Erro ao tentar ir para o painel: $e");
+                    // Caso dê algum soluço, avisa o caboclo na tela
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Uai, não consegui abrir o navegador. Tente acessar painel.aliuai.com.br manualmente sô!')));
+                  }
+                },
+                icon: const Icon(Icons.open_in_browser_rounded, color: Colors.orange),
+                label: const Text(
+                  'Ir para o Painel do Lojista 💻',
+                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.orange),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Colors.orange, width: 2),
+                  minimumSize: const Size(double.infinity, 48),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+              ),
             ),
           ],
         ),

@@ -3,6 +3,7 @@ import 'package:aliuai/models/estabelecimento_model.dart';
 import 'package:aliuai/service/firebase_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class CategoriaScreen extends StatefulWidget {
   final String categoriaId;
@@ -84,9 +85,46 @@ class _CategoriaScreenState extends State<CategoriaScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 32.0),
                         child: Text(
-                          'Nenhum local encontrado em "${widget.categoriaNome}"',
+                          'Nenhum(a) ${widget.categoriaNome} encontrado',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.grey[600], fontSize: 16),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        onPressed: () async {
+                          final Uri url = Uri.parse('https://painel.aliuai.com.br');
+
+                          try {
+                            // 2. Tenta abrir o navegador externo do celular/PC
+                            if (await canLaunchUrl(url)) {
+                              // Fecha a modal antes para o app ficar limpo uai
+                              Navigator.pop(context);
+
+                              // Dispara o link direto no Chrome/Safari sô
+                              await launchUrl(
+                                url,
+                                mode: LaunchMode.externalApplication, // Força abrir no navegador de verdade
+                              );
+                            } else {
+                              throw 'Não consegui abrir a porteira do link sô!';
+                            }
+                          } catch (e) {
+                            print("Erro ao tentar ir para o painel: $e");
+                            // Caso dê algum soluço, avisa o caboclo na tela
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Uai, não consegui abrir o navegador. Tente acessar painel.aliuai.com.br manualmente sô!')));
+                          }
+                        },
+                        icon: const Icon(Icons.rocket_launch, color: Colors.white),
+                        label: Text(
+                          'Seja o primeiro a divulgar!',
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white),
+                          textAlign: TextAlign.center,
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.orange, // Cor do AliUai sô!
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
                       ),
                     ],

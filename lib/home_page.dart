@@ -319,6 +319,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       itemBuilder: (context, index) {
                         final cat = categorias[index];
                         final cor = _converterHexParaColor(cat['corHex']);
+                        int icone = 58780;
+                        try {
+                          icone = int.parse(cat['icone']);
+                        } catch (e) {}
 
                         return InkWell(
                           onTap: () {
@@ -349,7 +353,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(color: cor.withOpacity(0.1), shape: BoxShape.circle),
-                                  child: Icon(_getIconData(cat['icone']), color: cor, size: 28),
+                                  child: Icon(
+                                    IconData(
+                                      icone, // Pega o número direto do banco uai!
+                                      fontFamily: 'MaterialIcons', // Avisa o Flutter que é a fonte padrão dele
+                                    ),
+                                    size: 28,
+                                    color: cor,
+                                  ),
+                                  // Icon(_getIconData(cat['icone']), color: cor, size: 28),
                                 ),
                                 const SizedBox(height: 8),
                                 Text(

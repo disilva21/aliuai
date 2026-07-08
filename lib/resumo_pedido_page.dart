@@ -72,6 +72,7 @@ class _ResumoPedidoScreenState extends State<ResumoPedidoScreen> {
       'criado_em': FieldValue.serverTimestamp(),
       'forma_pagamento': _formaPagamento,
       'observacao': observacao,
+      'origem': 'app',
       'entrega': widget.loja.isDelivery,
       'celular': celularCliente,
       'total': totalGeral,
@@ -134,9 +135,13 @@ class _ResumoPedidoScreenState extends State<ResumoPedidoScreen> {
 
     // 4. Montagem da URL padrão internacional do WhatsApp
     final textoCodificado = Uri.encodeComponent(mensagem.toString());
-    final numeroCompleto = '55${widget.loja.telefoneWhatsapp}';
 
-    final Uri urlWhatsapp = Uri.parse('https://wa.me/$numeroCompleto?text=$textoCodificado');
+    String numeroLimpo = widget.loja.telefoneWhatsapp.replaceAll(RegExp(r'[^0-9]'), '');
+    if (!numeroLimpo.startsWith('55')) {
+      numeroLimpo = '55$numeroLimpo';
+    }
+
+    final Uri urlWhatsapp = Uri.parse('https://wa.me/$numeroLimpo?text=$textoCodificado');
 
     // 5. Abre o aplicativo do WhatsApp diretamente
     if (await canLaunchUrl(urlWhatsapp)) {

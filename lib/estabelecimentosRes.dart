@@ -195,7 +195,11 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
                               ),
                               // label: Text(widget.loja.telefoneWhatsapp, style: const TextStyle(fontSize: 13, color: Colors.black87)),
                               onPressed: () async {
-                                final Uri urlWhatsapp = Uri.parse('https://wa.me/$widget.loja.telefoneWhatsapp?text=Olá, gostaria de mais informações!');
+                                String numeroLimpo = widget.loja.telefoneWhatsapp.replaceAll(RegExp(r'[^0-9]'), '');
+                                if (!numeroLimpo.startsWith('55')) {
+                                  numeroLimpo = '55$numeroLimpo';
+                                }
+                                final Uri urlWhatsapp = Uri.parse('https://wa.me/$numeroLimpo?text=Olá, gostaria de mais informações!');
 
                                 if (await canLaunchUrl(urlWhatsapp)) {
                                   await launchUrl(urlWhatsapp, mode: LaunchMode.externalApplication);

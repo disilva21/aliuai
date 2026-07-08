@@ -15,6 +15,7 @@ class EstabelecimentoModel {
   final String telefoneFixo;
   final double taxaEntrega; // Adicionamos a taxa de entrega para mostrar no card da loja
   final String? logo; // URL da logo do estabelecimento (opcional)
+  final bool aberta;
 
   EstabelecimentoModel({
     required this.id,
@@ -31,6 +32,7 @@ class EstabelecimentoModel {
     required this.telefoneFixo,
     this.taxaEntrega = 0.0, // Valor padrão para taxa de entrega
     this.logo,
+    required this.aberta,
   });
 
   // Converte o DocumentSnapshot do Firestore para o Objeto Dart
@@ -52,6 +54,7 @@ class EstabelecimentoModel {
       telefoneFixo: data['telefone_fixo'] ?? '',
       taxaEntrega: (data['taxa_entrega'] ?? 0.0).toDouble(),
       logo: data['logo_url'],
+      aberta: data['aberta'] ?? false,
     );
   }
 

@@ -32,7 +32,7 @@ class _UtilidadesScreenState extends State<UtilidadesScreen> {
           backgroundColor: const Color(0xFF1E1E26),
           elevation: 0,
           title: const Text(
-            'Utilidades Locais',
+            'Utilidades',
             style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
           ),
           iconTheme: const IconThemeData(color: Colors.white),
@@ -41,9 +41,9 @@ class _UtilidadesScreenState extends State<UtilidadesScreen> {
             unselectedLabelColor: Colors.grey,
             indicatorColor: Color(0xFFE65100),
             tabs: [
-              Tab(icon: Icon(Icons.phone), text: 'Telefones'),
+              Tab(icon: Icon(Icons.phone), text: 'Telefones Públicos'),
               Tab(icon: Icon(Icons.directions_bus), text: 'Ônibus'),
-              Tab(icon: Icon(Icons.event), text: 'Eventos'), // 🔴 Nova Aba
+              // Tab(icon: Icon(Icons.event), text: 'Eventos'), // 🔴 Nova Aba
             ],
           ),
         ),
@@ -51,7 +51,7 @@ class _UtilidadesScreenState extends State<UtilidadesScreen> {
           children: [
             _buildListaStream(tipo: 'telefone'),
             _buildListaStream(tipo: 'onibus'),
-            _buildListaStream(tipo: 'evento'),
+            // _buildListaStream(tipo: 'evento'),
           ],
         ),
       ),
@@ -64,7 +64,8 @@ class _UtilidadesScreenState extends State<UtilidadesScreen> {
       stream: FirebaseFirestore.instance
           .collection('utilidades_locais')
           .where('cidade_id', isEqualTo: widget.cidadeId) // Filtra pela cidade ativa
-          .where('tipo', isEqualTo: tipo) // Filtra pelo tipo da aba
+          .where('tipo', isEqualTo: tipo)
+          .orderBy('ordem') // Filtra pelo tipo da aba
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -93,7 +94,7 @@ class _UtilidadesScreenState extends State<UtilidadesScreen> {
             // Renderiza o card correto baseado no tipo de aba
             if (tipo == 'telefone') return _cardTelefone(dados);
             if (tipo == 'onibus') return _cardOnibus(dados);
-            return _cardEvento(dados); // Se for evento
+            // return _cardEvento(dados); // Se for evento
           },
         );
       },
@@ -112,20 +113,37 @@ class _UtilidadesScreenState extends State<UtilidadesScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        title: Text(nome, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+        title: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: Text(nome, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        ),
         subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4.0),
-          child: Text(
-            '$numero ${observacao.isNotEmpty ? '• $observacao' : ''}',
-            style: TextStyle(color: isEmergencia ? Colors.redAccent : Colors.black, fontWeight: isEmergencia ? FontWeight.bold : FontWeight.normal),
+          padding: const EdgeInsets.only(top: 4.0, left: 10),
+          child: Html(
+            data: observacao,
+            style: {
+              "body": Style(
+                fontSize: FontSize(14.0),
+                color: Colors.grey[800],
+                fontFamily: 'Poppins',
+                lineHeight: LineHeight.normal, // Deixa o texto mais espaçado e gostoso de ler
+              ),
+              "strong": Style(
+                color: const Color(0xFFE65100), // Mantém o Laranja Aliuai nos destaques
+              ),
+            },
           ),
         ),
-        trailing: CircleAvatar(
-          backgroundColor: isEmergencia ? Colors.red[900]!.withOpacity(0.3) : const Color(0xFFE65100).withOpacity(0.15),
-          child: IconButton(
-            icon: Icon(Icons.phone_forwarded, color: isEmergencia ? Colors.redAccent : const Color(0xFFE65100)),
-            onPressed: () => _fazerLigacao(numero),
+        trailing: Padding(
+          padding: const EdgeInsets.only(right: 16),
+          child: TextButton.icon(
+            onPressed: () {
+              _fazerLigacao(numero);
+            },
+            label: Text(numero, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            iconAlignment: IconAlignment.end,
+            icon: Icon(Icons.phone_enabled_rounded, color: Colors.redAccent, size: 22),
           ),
         ),
       ),
