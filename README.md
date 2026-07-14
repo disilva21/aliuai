@@ -21,8 +21,10 @@ flutter build appbundle --release
 
 
 ## Deploy PROD
-flutter build web -t lib/main_prod.dart html --release
+flutter build web -t lib/main_prod.dart html --release --no-tree-shake-icons
 firebase deploy --only hosting:aliuai --project aliuai
+
+flutter build appbundle -t lib/main_prod.dart --release --no-tree-shake-icons
 
 ## Deploy DEV
 flutter build web -t lib/main_dev.dart html --release

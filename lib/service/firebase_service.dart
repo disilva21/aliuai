@@ -35,10 +35,11 @@ class FirebaseService {
     try {
       return _firestore
           .collection('estabelecimentos')
-          .where('cidade_id', isEqualTo: cidadeId)
+          // .where('cidade_id', isEqualTo: cidadeId)
+          .where('cidades_expansao', arrayContains: cidadeId)
           .where('status_pagamento', isEqualTo: 'em_dia')
-          // .where('plano_atual', isNotEqualTo: 'indefinido')
-          .where('plano_atual', whereIn: ['inicial', 'intermediario', 'master'])
+          .where('plano_atual', isNotEqualTo: 'indefinido')
+          // .where('plano_atual', whereIn: ['inicial', 'intermediario', 'master'])
           .snapshots()
           .map((snapshot) {
             return snapshot.docs.map((doc) => EstabelecimentoModel.fromFirestore(doc)).toList();
@@ -67,7 +68,8 @@ class FirebaseService {
     try {
       return _firestore
           .collection('estabelecimentos')
-          .where('cidade_id', isEqualTo: cidadeId)
+          // .where('cidade_id', isEqualTo: cidadeId)
+          .where('cidades_expansao', arrayContains: cidadeId)
           .where('categoria_id', isEqualTo: categoriaId)
           .where('plano_atual', isNotEqualTo: 'indefinido')
           .where('status_pagamento', isEqualTo: 'em_dia')
@@ -81,20 +83,51 @@ class FirebaseService {
     }
   }
 
-  // 5. BUSCAR PRODUTOS EM PROMOÇÃO (STREAM OU FUTURE)
+  // // 5. BUSCAR PRODUTOS EM PROMOÇÃO (STREAM OU FUTURE)
+  // Stream<List<ProdutoModel>> streamProdutosEmPromocao(String cidadeId) {
+  //   try {
+  //     return _firestore
+  //         .collectionGroup('produtos') // Busca em TODAS as subcoleções "produtos" do banco
+  //         .where('promocao', isEqualTo: true)
+  //         .where('disponivel', isEqualTo: true)
+  //         // .where('cidade_id', isEqualTo: cidadeId)
+  //         // .where('cidades_atendidas', arrayContains: cidadeId)
+  //         .snapshots()
+  //         .map((snapshot) {
+  //           return snapshot.docs.map((doc) => ProdutoModel.fromFirestore(doc)).toList();
+  //         });
+  //   } catch (e) {
+  //     print(e);
+  //     return Stream.value([]);
+  //   }
+  // }
+
+  // 5. BUSCAR PRODUTOS EM PROMOÇÃO (SUPER ECONÔMICO sô!)
   Stream<List<ProdutoModel>> streamProdutosEmPromocao(String cidadeId) {
     try {
-      return _firestore
-          .collectionGroup('produtos') // Busca em TODAS as subcoleções "produtos" do banco
-          .where('promocao', isEqualTo: true)
-          .where('disponivel', isEqualTo: true)
-          .where('cidade_id', isEqualTo: cidadeId)
-          .snapshots()
-          .map((snapshot) {
-            return snapshot.docs.map((doc) => ProdutoModel.fromFirestore(doc)).toList();
-          });
+      // 📡 1. Abre uma escuta para saber quais lojas atendem a cidade do cliente agora
+      return _firestore.collection('estabelecimentos').where('cidades_expansao', arrayContains: cidadeId).snapshots().asyncMap((lojasSnap) async {
+        if (lojasSnap.docs.isEmpty) return <ProdutoModel>[];
+
+        // 🆔 Pega os IDs apenas das lojas que importam (ex: ["lojaA", "lojaB"])
+        List<String> idsLojasValidas = lojasSnap.docs.map((doc) => doc.id).toList();
+
+        List<ProdutoModel> todasAsPromocoesdaCidade = [];
+
+        // 🌾 2. Vai direto na subcoleção de cada loja parceira buscar as promoções dela.
+        // O Firestore lê direto na fonte, sem trazer lixo de outras cidades!
+        for (String lojaId in idsLojasValidas) {
+          QuerySnapshot produtosSnap = await _firestore.collection('estabelecimentos').doc(lojaId).collection('produtos').where('promocao', isEqualTo: true).where('disponivel', isEqualTo: true).get();
+
+          for (var doc in produtosSnap.docs) {
+            todasAsPromocoesdaCidade.add(ProdutoModel.fromFirestore(doc));
+          }
+        }
+
+        return todasAsPromocoesdaCidade;
+      });
     } catch (e) {
-      print(e);
+      print('Erro ao buscar promoções de forma econômica: $e');
       return Stream.value([]);
     }
   }

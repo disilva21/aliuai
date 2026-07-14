@@ -38,50 +38,50 @@ Future<void> runInEnvironment(String? nomeSite) async {
   runApp(AliUaiApp(cidadeSalva: cidadeSalva, nomeSite: nomeSite));
 }
 
-Future<void> _garantirRegistroDispositivoCliente() async {
-  try {
-    final FirebaseAuth auth = FirebaseAuth.instance;
-    final FirebaseFirestore firestore = FirebaseFirestore.instance;
-    final FirebaseMessaging messaging = FirebaseMessaging.instance;
+// Future<void> _garantirRegistroDispositivoCliente() async {
+//   try {
+//     final FirebaseAuth auth = FirebaseAuth.instance;
+//     final FirebaseFirestore firestore = FirebaseFirestore.instance;
+//     final FirebaseMessaging messaging = FirebaseMessaging.instance;
 
-    // 1. Verifica se já está logado (seja anônimo ou real no futuro)
-    User? usuarioAtual = auth.currentUser;
+//     // 1. Verifica se já está logado (seja anônimo ou real no futuro)
+//     User? usuarioAtual = auth.currentUser;
 
-    if (usuarioAtual == null) {
-      // Se for a primeira vez abrindo o app, faz o login invisível sô!
-      UserCredential userCredential = await auth.signInAnonymously();
-      usuarioAtual = userCredential.user;
-    }
+//     if (usuarioAtual == null) {
+//       // Se for a primeira vez abrindo o app, faz o login invisível sô!
+//       UserCredential userCredential = await auth.signInAnonymously();
+//       usuarioAtual = userCredential.user;
+//     }
 
-    if (usuarioAtual != null) {
-      String uid = usuarioAtual.uid;
+//     if (usuarioAtual != null) {
+//       String uid = usuarioAtual.uid;
 
-      // 2. Solicita permissão para Push Notification (fundamental no iOS e Android moderno)
-      NotificationSettings settings = await messaging.requestPermission(alert: true, badge: true, sound: true);
+//       // 2. Solicita permissão para Push Notification (fundamental no iOS e Android moderno)
+//       NotificationSettings settings = await messaging.requestPermission(alert: true, badge: true, sound: true);
 
-      String? fcmToken;
-      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-        // Pega o token do aparelho dele
-        fcmToken = await messaging.getToken();
-      }
+//       String? fcmToken;
+//       if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+//         // Pega o token do aparelho dele
+//         fcmToken = await messaging.getToken();
+//       }
 
-      // 3. Grava ou Atualiza na coleção única de 'usuarios' usando o .set com merge: true
-      // O merge garante que se ele já existir, só atualiza o token de push e o acesso, sem apagar dados antigos!
-      await firestore.collection('usuarios').doc(uid).set({
-        'uid': uid,
-        'role': 'cliente', // 🔴 Trava o perfil dele como cliente do App
-        'status': 'anonimo', // Diferencia dos administradores e lojistas
-        'fcmToken': fcmToken ?? '',
-        'ultimo_acesso': FieldValue.serverTimestamp(),
-        'plataforma': Platform.isAndroid ? 'Android' : 'iOS',
-        'ativo': false,
-      }, SetOptions(merge: true));
-    }
-  } catch (e) {
-    // Grava o erro silenciosamente para não travar a abertura do app do cliente
-    debugPrint('Erro ao registrar perfil anônimo de push: $e');
-  }
-}
+//       // 3. Grava ou Atualiza na coleção única de 'usuarios' usando o .set com merge: true
+//       // O merge garante que se ele já existir, só atualiza o token de push e o acesso, sem apagar dados antigos!
+//       await firestore.collection('usuarios').doc(uid).set({
+//         'uid': uid,
+//         'role': 'cliente', // 🔴 Trava o perfil dele como cliente do App
+//         'status': 'anonimo', // Diferencia dos administradores e lojistas
+//         'fcmToken': fcmToken ?? '',
+//         'ultimo_acesso': FieldValue.serverTimestamp(),
+//         'plataforma': Platform.isAndroid ? 'Android' : 'iOS',
+//         'ativo': false,
+//       }, SetOptions(merge: true));
+//     }
+//   } catch (e) {
+//     // Grava o erro silenciosamente para não travar a abertura do app do cliente
+//     debugPrint('Erro ao registrar perfil anônimo de push: $e');
+//   }
+// }
 
 class AliUaiApp extends StatelessWidget {
   const AliUaiApp({super.key, this.cidadeSalva, this.nomeSite});

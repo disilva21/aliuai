@@ -21,16 +21,35 @@ void main() async {
     },
   );
 
-  await Firebase.initializeApp(
-    options: FirebaseOptions(
-      apiKey: AppConfig.shared.firebaseOptions['apiKey'],
-      authDomain: AppConfig.shared.firebaseOptions['authDomain'],
-      projectId: AppConfig.shared.firebaseOptions['projectId'],
-      storageBucket: AppConfig.shared.firebaseOptions['storageBucket'],
-      messagingSenderId: AppConfig.shared.firebaseOptions['messagingSenderId'],
-      appId: AppConfig.shared.firebaseOptions['appId'],
-    ),
-  );
+  // 🎯 O CADEADO DEFINITIVO CONTRA DUPLICIDADE NATIVA:
+  try {
+    // Primeiro, tentamos recuperar a conexão existente na memória nativa
+    Firebase.app();
+    print('🔥 [PROD] Firebase já estava conectado no Android. Reaproveitando!');
+  } catch (e) {
+    // Se deu erro ao recuperar, significa que REALMENTE não está inicializado.
+    // Aí sim nós inicializamos do zero com segurança!
+    try {
+      await Firebase.initializeApp(
+        options: FirebaseOptions(
+          apiKey: AppConfig.shared.firebaseOptions['apiKey']!,
+          authDomain: AppConfig.shared.firebaseOptions['authDomain']!,
+          projectId: AppConfig.shared.firebaseOptions['projectId']!,
+          storageBucket: AppConfig.shared.firebaseOptions['storageBucket']!,
+          messagingSenderId: AppConfig.shared.firebaseOptions['messagingSenderId']!,
+          appId: AppConfig.shared.firebaseOptions['appId']!,
+        ),
+      );
+      print('🔥 [PROD] Firebase inicializado com sucesso do zero!');
+    } catch (doubleInitError) {
+      // Caso ocorra uma tentativa simultânea bizarra do Hot Restart, a gente silencia o erro de duplicado
+      if (doubleInitError.toString().contains('duplicate-app')) {
+        print('🔥 [PROD] Abafando erro nativo de duplicidade do Firebase.');
+      } else {
+        rethrow; // Se for outro erro qualquer (ex: falta de internet), repassa o erro
+      }
+    }
+  }
 
   common_main.runInEnvironment('Aliuai');
 }

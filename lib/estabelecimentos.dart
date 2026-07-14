@@ -460,11 +460,11 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
                                 onTap: () => _exibirDetalhesProduto(context, produto),
                                 child: Card(
                                   margin: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
-                                  color: Colors.red[50]?.withOpacity(0.3),
+                                  color: Colors.white.withOpacity(0.3),
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    side: BorderSide(color: Colors.red[200]!, width: 1),
+                                    side: BorderSide(color: const Color.fromARGB(255, 245, 188, 151)!, width: 1),
                                   ),
                                   child: ListTile(
                                     contentPadding: const EdgeInsets.only(right: 12, left: 4),
@@ -537,7 +537,7 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
                           const Padding(
                             padding: EdgeInsets.only(left: 16.0, right: 16.0, top: 24.0, bottom: 12),
                             child: Text(
-                              '🍽️ Nossos Produtos!',
+                              'Nossos Produtos!',
                               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87),
                             ),
                           ),
@@ -758,7 +758,7 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
   void _exibirDetalhesProduto(BuildContext context, ProdutoModel produto) {
     final String nome = produto.nome;
     final String descricao = produto.descricao;
-    final double preco = (produto.precoPromocional).toDouble();
+    final double preco = (produto.precoPromocional <= 0 ? produto.preco : produto.precoPromocional).toDouble();
     final String? fotoUrl = produto.fotoUrl != null && produto.fotoUrl.toString().isNotEmpty ? produto.fotoUrl : null;
 
     final String precoFormatado = NumberFormat.simpleCurrency(locale: 'pt_BR').format(preco);
@@ -775,94 +775,97 @@ class _EstabelecimentoScreenState extends State<EstabelecimentoScreen> {
           maxChildSize: 0.9,
           expand: false,
           builder: (context, scrollController) {
-            return SingleChildScrollView(
-              controller: scrollController,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Indicador de fechar
-                  Center(
-                    child: Container(
-                      margin: const EdgeInsets.only(top: 12, bottom: 12),
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(color: Colors.grey[600], borderRadius: BorderRadius.circular(2)),
-                    ),
-                  ),
-
-                  // Foto Grande do Produto
-                  if (fotoUrl != null)
-                    Container(
-                      padding: const EdgeInsets.all(8.0),
-                      child: AspectRatio(
-                        aspectRatio: 16 / 10,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8.0),
-                          child: CachedNetworkImage(
-                            imageUrl: fotoUrl,
-                            fit: BoxFit.cover,
-
-                            placeholder: (context, url) => Container(
-                              color: Colors.grey.withOpacity(0.1),
-                              child: Center(
-                                child: SizedBox(width: 30, height: 30, child: CircularProgressIndicator(color: Colors.blue.withOpacity(0.1), strokeWidth: 2)),
-                              ),
-                            ),
-                            // ⚠️ Se o link falhar ou quebrar, mostra um design elegante de erro
-                            errorWidget: (context, url, error) => Container(color: Colors.grey.withOpacity(0.1), child: const Icon(Icons.broken_image_rounded, size: 32)),
-                          ),
-                        ),
+            return SafeArea(
+              child: SingleChildScrollView(
+                controller: scrollController,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Indicador de fechar
+                    Center(
+                      child: Container(
+                        margin: const EdgeInsets.only(top: 12, bottom: 12),
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(color: Colors.grey[600], borderRadius: BorderRadius.circular(2)),
                       ),
                     ),
 
-                  Padding(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(nome, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 22)),
-                        const SizedBox(height: 8),
-                        Text(
-                          precoFormatado,
-                          style: TextStyle(color: Colors.green[800], fontWeight: FontWeight.bold, fontSize: 20),
-                        ),
-                        const SizedBox(height: 16),
-                        const Text(
-                          'Detalhes:',
-                          style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 14),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(descricao, style: const TextStyle(color: Colors.grey, fontSize: 14, height: 1.4)),
-                        const SizedBox(height: 32),
+                    // Foto Grande do Produto
+                    if (fotoUrl != null)
+                      Container(
+                        padding: const EdgeInsets.all(8.0),
+                        child: AspectRatio(
+                          aspectRatio: 16 / 10,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20.0),
 
-                        // Botão de Adicionar grandão no fim do modal
-                        SizedBox(
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.deepOrange,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            child: CachedNetworkImage(
+                              imageUrl: fotoUrl,
+                              fit: BoxFit.cover,
+
+                              placeholder: (context, url) => Container(
+                                color: Colors.grey.withOpacity(0.1),
+                                child: Center(
+                                  child: SizedBox(width: 30, height: 30, child: CircularProgressIndicator(color: Colors.blue.withOpacity(0.1), strokeWidth: 2)),
+                                ),
+                              ),
+                              // ⚠️ Se o link falhar ou quebrar, mostra um design elegante de erro
+                              errorWidget: (context, url, error) => Container(color: Colors.grey.withOpacity(0.1), child: const Icon(Icons.broken_image_rounded, size: 32)),
                             ),
-                            icon: const Icon(Icons.shopping_basket_rounded, color: Colors.deepOrange),
-                            label: const Text(
-                              'Adicionar ao Carrinho',
-                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-                            ),
-                            onPressed: () {
-                              CarrinhoManager.instance.adicionarProduto(produto);
-
-                              Navigator.pop(context); // Fecha o modal
-
-                              // Feedback
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$nome adicionado ao carrinho! 🛒'), backgroundColor: Colors.deepOrange));
-                            },
                           ),
                         ),
-                      ],
+                      ),
+
+                    Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(nome, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 22)),
+                          const SizedBox(height: 8),
+                          Text(
+                            precoFormatado,
+                            style: TextStyle(color: Colors.green[800], fontWeight: FontWeight.bold, fontSize: 20),
+                          ),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Detalhes:',
+                            style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 14),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(descricao, style: const TextStyle(color: Colors.grey, fontSize: 14, height: 1.4)),
+                          const SizedBox(height: 32),
+
+                          // Botão de Adicionar grandão no fim do modal
+                          SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.deepOrange,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                              icon: const Icon(Icons.shopping_basket_rounded, color: Colors.deepOrange),
+                              label: const Text(
+                                'Adicionar ao Carrinho',
+                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                              ),
+                              onPressed: () {
+                                CarrinhoManager.instance.adicionarProduto(produto);
+
+                                Navigator.pop(context); // Fecha o modal
+
+                                // Feedback
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$nome adicionado ao carrinho! 🛒'), backgroundColor: Colors.deepOrange));
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },

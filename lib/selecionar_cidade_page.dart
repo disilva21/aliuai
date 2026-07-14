@@ -191,7 +191,7 @@ class _SelecionarCidadeScreenState extends State<SelecionarCidadeScreen> {
                                         label: const Text('Conhecer o App (Modo Vitrine)', style: TextStyle(fontWeight: FontWeight.bold)),
                                         onPressed: () {
                                           // Entra no app simulando Porto Firme para ele ver os comércios cheios
-                                          _salvarCidade('kAVXQ5EK1cmV2ESNvoK2', 'Porto Firme (Vitrine) 👀', 'MG');
+                                          _salvarCidade('3152303', 'Porto Firme (Vitrine) 👀', 'MG');
                                         },
                                       ),
                                     ],

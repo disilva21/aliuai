@@ -11,7 +11,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -90,28 +90,28 @@ class _HomeScreenState extends State<HomeScreen> {
     _carregarCidadeSalva();
   }
 
-  void _verificarUrlDiretaDoHosting() {
-    // Adicionamos um micro-delay para o Flutter terminar de desenhar o frame inicial antes de mudar de tela
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      try {
-        // Pega a URL real que está escrita no navegador de produção
-        final String urlAtual = html.window.location.href;
-        final Uri uri = Uri.parse(urlAtual);
+  // void _verificarUrlDiretaDoHosting() {
+  //   // Adicionamos um micro-delay para o Flutter terminar de desenhar o frame inicial antes de mudar de tela
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     try {
+  //       // Pega a URL real que está escrita no navegador de produção
+  //       final String urlAtual = html.window.location.href;
+  //       final Uri uri = Uri.parse(urlAtual);
 
-        // Se a URL contiver a query '?loja='
-        if (uri.queryParameters.containsKey('loja')) {
-          final String? idDaLoja = uri.queryParameters['loja'];
+  //       // Se a URL contiver a query '?loja='
+  //       if (uri.queryParameters.containsKey('loja')) {
+  //         final String? idDaLoja = uri.queryParameters['loja'];
 
-          if (idDaLoja != null && idDaLoja.isNotEmpty && mounted) {
-            // Força o roteamento pulando da Home direto para a barraca da Cecília sô!
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => EstabelecimentoScreen(lojaId: idDaLoja, loja: null)));
-          }
-        }
-      } catch (e) {
-        print('Erro ao interceptar rota direta na Web: $e');
-      }
-    });
-  }
+  //         if (idDaLoja != null && idDaLoja.isNotEmpty && mounted) {
+  //           // Força o roteamento pulando da Home direto para a barraca da Cecília sô!
+  //           Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => EstabelecimentoScreen(lojaId: idDaLoja, loja: null)));
+  //         }
+  //       }
+  //     } catch (e) {
+  //       print('Erro ao interceptar rota direta na Web: $e');
+  //     }
+  //   });
+  // }
 
   Future<void> _carregarCidadeSalva() async {
     final prefs = await SharedPreferences.getInstance();
@@ -309,12 +309,20 @@ class _HomeScreenState extends State<HomeScreen> {
                     return const Padding(padding: EdgeInsets.all(16.0), child: Text('Nenhuma categoria encontrada.'));
                   }
 
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  // 🎯 ENVELOPAMOS COM SIZEDBOX PARA CONTROLAR A ALTURA DA GRADE DE 3 LINHAS
+                  return SizedBox(
+                    height: 340, // Aumentamos um tiquinho de nada para o texto de 2 linhas caber folgado!
                     child: GridView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+                      scrollDirection: Axis.horizontal,
                       shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1),
+                      physics: const BouncingScrollPhysics(),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3, // Força as 3 linhas fixas
+                        crossAxisSpacing: 10, // Espaço vertical entre as linhas
+                        mainAxisSpacing: 12, // Espaço horizontal entre os cards
+                        childAspectRatio: 1.0, // 🎯 Deixamos 1.0 (quadrado perfeito) para dar mais largura ao texto!
+                      ),
                       itemCount: categorias.length,
                       itemBuilder: (context, index) {
                         final cat = categorias[index];
@@ -326,8 +334,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         return InkWell(
                           onTap: () {
-                            // Navegar para a tela de listagem de estabelecimentos dessa categoria
-
                             if (cat['nome'] == 'Utilidades') {
                               Navigator.push(context, MaterialPageRoute(builder: (context) => UtilidadesScreen(cidadeId: _cidadeIdAtual)));
                             } else if (cat['nome'] == 'Eventos') {
@@ -336,38 +342,42 @@ class _HomeScreenState extends State<HomeScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => CategoriaScreen(
-                                    categoriaId: cat['id'], // 'cat_restaurantes', 'cat_farmacias', etc.
-                                    categoriaNome: cat['nome'], // 'Restaurantes', 'Farmácias', etc.
-                                  ),
+                                  builder: (context) => CategoriaScreen(categoriaId: cat['id'], categoriaNome: cat['nome']),
                                 ),
                               );
                             }
                           },
                           borderRadius: BorderRadius.circular(16),
                           child: Container(
-                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                            // Retiramos a largura fixa limitante para o childAspectRatio trabalhar livre!
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 4, offset: const Offset(0, 2))],
+                            ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(color: cor.withOpacity(0.1), shape: BoxShape.circle),
-                                  child: Icon(
-                                    IconData(
-                                      icone, // Pega o número direto do banco uai!
-                                      fontFamily: 'MaterialIcons', // Avisa o Flutter que é a fonte padrão dele
-                                    ),
-                                    size: 28,
-                                    color: cor,
-                                  ),
-                                  // Icon(_getIconData(cat['icone']), color: cor, size: 28),
+                                  child: Icon(IconData(icone, fontFamily: 'MaterialIcons'), size: 26, color: cor),
                                 ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  cat['nome'],
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                                  textAlign: TextAlign.center,
+                                const SizedBox(height: 6),
+                                // 🎯 O CORAÇÃO DO AJUSTE: Texto que aceita quebrar linha sem cortar!
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                                  child: Text(
+                                    cat['nome'],
+                                    style: const TextStyle(
+                                      fontSize: 10.5, // Fonte ligeiramente menor para encaixar melhor
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.1, // Diminui o espaço entre as linhas se quebrar
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2, // 🎯 AGORA ACEITA ATÉ 2 LINHAS! Cabem nomes grandes sô!
+                                    softWrap: true, // Permite a quebra automática de palavra
+                                  ),
                                 ),
                               ],
                             ),
@@ -379,7 +389,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
             ],
 
             // ------------ 3. SEÇÃO: PROMOÇÕES IMPERDÍVEIS ------------

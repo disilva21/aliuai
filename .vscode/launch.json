@@ -16,10 +16,10 @@
             "program": "lib/main_prod.dart",
             "request": "launch",
             "type": "dart",
-            "args": [
-                "-d",
-                "chrome"
-            ]
+            // "args": [
+            //     "-d",
+            //     "chrome"
+            // ]
         }
     ]
 }

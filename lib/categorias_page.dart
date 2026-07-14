@@ -18,10 +18,10 @@ class CategoriaScreen extends StatefulWidget {
 class _CategoriaScreenState extends State<CategoriaScreen> {
   Future<String> _buscarCidadeFiltro() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('cidade_id') ?? 'kAVXQ5EK1cmV2ESNvoK2'; // 'porto_firme' como padrão de segurança
+    return prefs.getString('cidade_id') ?? '3152303'; // 'porto_firme' como padrão de segurança
   }
 
-  String _cidadeIdAtual = 'kAVXQ5EK1cmV2ESNvoK2';
+  String _cidadeIdAtual = '3152303';
 
   @override
   void initState() {
@@ -58,7 +58,7 @@ class _CategoriaScreenState extends State<CategoriaScreen> {
           }
 
           // Se achou a cidade no SharedPreferences usa ela, senão usa o padrão sô
-          final String cidadeIdPronta = snapshotCidade.data ?? 'kAVXQ5EK1cmV2ESNvoK2';
+          final String cidadeIdPronta = snapshotCidade.data ?? '3152303';
 
           // 📡 2. Agora sim, com a cidade travada, abrimos o Stream dos dados reais!
           return StreamBuilder<List<EstabelecimentoModel>>(
